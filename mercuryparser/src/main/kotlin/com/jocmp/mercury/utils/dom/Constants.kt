@@ -9,6 +9,9 @@ const val KEEP_CLASS: String = "mercury-parser-keep"
 
 val KEEP_SELECTORS: List<String> =
     listOf(
+        "figure.kg-bookmark-card .kg-bookmark-title",
+        "figure.kg-bookmark-card .kg-bookmark-description",
+        "figure.kg-bookmark-card .kg-bookmark-thumbnail img",
         "iframe[src^=\"https://www.youtube.com\"]",
         "iframe[src^=\"https://www.youtube-nocookie.com\"]",
         "iframe[src^=\"http://www.youtube.com\"]",
@@ -61,7 +64,7 @@ val REMOVE_EMPTY_SELECTORS: String = REMOVE_EMPTY_TAGS.joinToString(",") { "$it:
 val CLEAN_CONDITIONALLY_TAGS: String = listOf("ul", "ol", "table", "div", "button", "form").joinToString(",")
 
 // cleanHeaders
-private val HEADER_TAGS: List<String> = listOf("h2", "h3", "h4", "h5", "h6")
+internal val HEADER_TAGS: List<String> = listOf("h2", "h3", "h4", "h5", "h6")
 val HEADER_TAG_LIST: String = HEADER_TAGS.joinToString(",")
 
 // // CONTENT FETCHING CONSTANTS ////

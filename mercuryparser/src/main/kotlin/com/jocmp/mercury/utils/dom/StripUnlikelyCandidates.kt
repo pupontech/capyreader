@@ -22,7 +22,7 @@ fun stripUnlikelyCandidates(doc: Doc): Doc {
         if (CANDIDATES_WHITELIST.containsMatchIn(classAndId)) {
             return@each
         }
-        if (CANDIDATES_BLACKLIST.containsMatchIn(classAndId)) {
+        if (CANDIDATES_BLACKLIST.containsMatchIn(classAndId) && !node.isBookmarkHeading()) {
             node.remove()
         }
     }

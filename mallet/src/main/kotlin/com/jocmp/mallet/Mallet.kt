@@ -456,6 +456,12 @@ private class Flattening {
                         "figure" -> {
                             finalizeAndAddCurrentElement(blockStyle)
 
+                            // Ghost bookmarks are links even when the page includes a thumbnail.
+                            if (linearizeBookmark(element, baseUrl, blockStyle)) {
+                                node = node.nextSibling()
+                                continue
+                            }
+
                             // Some sites put youtube iframes inside figures
                             val iframes = element.getElementsByTag("iframe")
                             if (iframes.isNotEmpty() && iframes.first() != null) {
@@ -743,6 +749,44 @@ private class Flattening {
         withLinearTextAnnotation(LinearTextAnnotationMath(math.tex)) {
             append(math.tex.collapseWhitespace())
         }
+    }
+
+    private fun ListBuilderScope<LinearElement>.linearizeBookmark(
+        figure: Element,
+        baseUrl: String,
+        blockStyle: LinearTextBlockStyle,
+    ): Boolean {
+        // FreshRSS preserves the original classes in data-sanitized-class.
+        if (!figure.hasClass("kg-bookmark-card") && !figure.attr("data-sanitized-class").contains("kg-bookmark-card")) {
+            return false
+        }
+
+        val link = figure.selectFirst("a[href]") ?: return false
+        val title = link.selectFirst(".kg-bookmark-title, [data-sanitized-class=kg-bookmark-title]") ?: return false
+        val description = link.selectFirst(".kg-bookmark-description, [data-sanitized-class=kg-bookmark-description]")
+        val href = link.attr("abs:href").ifBlank { link.attr("href") }
+
+        // The metadata can also contain a small site icon. Only use the preview.
+        val thumbnail = link.selectFirst(".kg-bookmark-thumbnail img, [data-sanitized-class=kg-bookmark-thumbnail] img")
+        if (thumbnail != null && !isHiddenByCSS(thumbnail)) {
+            val sources = getImageSource(baseUrl, thumbnail)
+            if (sources.isNotEmpty()) {
+                addLimited(LinearImage(ids = thumbnail.allIds(), sources = sources, caption = null, link = href))
+            }
+        }
+
+        asElement(blockStyle) {
+            withLinearTextAnnotation(LinearTextAnnotationLink(href)) {
+                withLinearTextAnnotation(LinearTextAnnotationBold) {
+                    linearizeChildren(title.childNodes(), baseUrl, blockStyle)
+                }
+            }
+            if (description != null && description.hasText()) {
+                append('\n')
+                linearizeChildren(description.childNodes(), baseUrl, blockStyle)
+            }
+        }
+        return true
     }
 
     private fun ListBuilderScope<LinearElement>.parseIframeVideo(element: Element) {
