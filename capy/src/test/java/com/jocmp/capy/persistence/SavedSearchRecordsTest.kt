@@ -54,6 +54,19 @@ class SavedSearchRecordsTest {
     }
 
     @Test
+    fun upsert_keepsHiddenUnreadBadge() = runTest {
+        val search = savedSearchFixture.create()
+        savedSearchRecords.updateShowUnreadBadge(id = search.id, enabled = false)
+
+        savedSearchRecords.upsert(id = search.id, name = "Renamed")
+
+        val result = savedSearchRecords.find(savedSearchID = search.id)!!
+
+        assertEquals(expected = "Renamed", actual = result.name)
+        assertEquals(expected = false, actual = result.showUnreadBadge)
+    }
+
+    @Test
     fun deleteOrphaned() = runTest {
         val searches = 3.repeated { savedSearchFixture.create() }
         val keep = searches.last()
