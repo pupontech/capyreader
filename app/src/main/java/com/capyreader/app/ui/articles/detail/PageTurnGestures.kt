@@ -225,7 +225,7 @@ private fun pageInsets(pinToolbars: Boolean, showToolbars: Boolean, toolbarAtTop
             .calculateBottomPadding()
 
         top = if (toolbarAtTop) ArticleBarDefaults.topToolbarOffset else ArticleBarDefaults.topBarOffset
-        bottom = if (toolbarAtTop) 0.dp else ArticleBarDefaults.BottomBarHeight + navigationBar
+        bottom = if (toolbarAtTop) navigationBar else ArticleBarDefaults.BottomBarHeight + navigationBar
     }
 
     return with(LocalDensity.current) {
