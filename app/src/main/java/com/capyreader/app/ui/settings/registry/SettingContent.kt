@@ -50,6 +50,7 @@ import com.capyreader.app.ui.settings.panels.TapToPageRow
 import com.capyreader.app.ui.settings.panels.TestNotificationSettingRow
 import com.capyreader.app.ui.settings.panels.ThemeModeRow
 import com.capyreader.app.ui.settings.panels.ThemeRow
+import com.capyreader.app.ui.settings.panels.ToolbarPositionRow
 import com.capyreader.app.ui.settings.panels.UnreadBadgesRow
 
 @Composable
@@ -89,6 +90,7 @@ fun SettingContent(
         Setting.READER_IMAGES -> ReaderImagesRow()
         Setting.STICKY_FULL_CONTENT -> StickyFullContentRow()
         Setting.PIN_TOOLBARS -> PinToolbarsRow()
+        Setting.READER_TOOLBAR_POSITION -> ToolbarPositionRow()
         Setting.RENDER_MATH -> RenderMathRow()
         Setting.IN_APP_BROWSER -> InAppBrowserRow()
         Setting.READER_SWIPE_DOWN -> ReaderSwipeDownRow()

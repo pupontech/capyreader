@@ -27,6 +27,7 @@ import com.capyreader.app.ui.articles.detail.CapyPlaceholder
 import com.capyreader.app.ui.isSinglePane
 import com.capyreader.app.ui.provideLinkOpener
 import com.capyreader.app.ui.settings.panels.AboutSettingsPanel
+import com.capyreader.app.ui.settings.panels.ArticleTopicsSettingsPanel
 import com.capyreader.app.ui.settings.panels.NotificationsSettingsPanel
 import com.capyreader.app.ui.settings.panels.SettingsPanel
 import com.capyreader.app.ui.settings.panels.SettingsViewModel
@@ -119,6 +120,8 @@ fun SettingsView(
                                 onToggleNotifications = viewModel::toggleNotifications,
                                 feeds = feeds,
                             )
+
+                            SettingsPanel.ArticleTopics -> ArticleTopicsSettingsPanel()
 
                             SettingsPanel.About -> AboutSettingsPanel()
 

@@ -20,6 +20,7 @@ import com.capyreader.app.R
 import com.capyreader.app.ui.LocalTimeFormats
 import com.capyreader.app.ui.articles.detail.byline
 import com.capyreader.app.ui.articles.displayFeedName
+import com.capyreader.app.ui.articles.topics.ArticleTopicChipBar
 import com.jocmp.capy.Article
 
 private val bylineTextStyle = TextStyle(
@@ -74,5 +75,6 @@ fun ArticleHeader(
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
+        ArticleTopicChipBar(article = article)
     }
 }

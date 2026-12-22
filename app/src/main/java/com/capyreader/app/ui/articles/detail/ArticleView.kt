@@ -37,6 +37,7 @@ import com.capyreader.app.common.AudioEnclosure
 import com.capyreader.app.common.Media
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.ArticleVerticalSwipe
+import com.capyreader.app.preferences.ReaderToolbarPosition
 import com.capyreader.app.preferences.ArticleVerticalSwipe.DISABLED
 import com.capyreader.app.preferences.ArticleVerticalSwipe.LOAD_FULL_CONTENT
 import com.capyreader.app.preferences.ArticleVerticalSwipe.NEXT_ARTICLE
@@ -124,6 +125,8 @@ fun ArticleView(
     }
 
     val pinToolbars by appPreferences.readerOptions.pinToolbars.collectChangesWithDefault()
+    val toolbarPosition by appPreferences.readerOptions.toolbarPosition.collectChangesWithDefault()
+    val toolbarAtTop = toolbarPosition == ReaderToolbarPosition.TOP
     val scrollState = rememberArticleScrollState()
     val showToolBar = pinToolbars || !scrollState.isScrollingDown
 
@@ -142,7 +145,7 @@ fun ArticleView(
 
     HideNavigationBarWhilePagingEffect(hide = !showToolBar)
 
-    val contentPadding = rememberContentPadding(pinToolbars)
+    val contentPadding = rememberContentPadding(pinToolbars, toolbarAtTop)
 
     CompositionLocalProvider(
         LocalSnackbarHost provides snackbarHostState,
@@ -162,6 +165,7 @@ fun ArticleView(
                     hasPreviousArticle = hasPrevious,
                     pinToolbars = pinToolbars,
                     hasNextArticle = hasNext,
+                    toolbarAtTop = toolbarAtTop,
                 ) {
                     HorizontalReaderPager(
                         enabled = enableHorizontalPager,
@@ -184,6 +188,7 @@ fun ArticleView(
                                 flattened = targetFlattened,
                                 scrollState = articleScrollStates.scrollState(targetArticle.id),
                                 pinToolbars = pinToolbars,
+                                toolbarAtTop = toolbarAtTop,
                                 showToolbars = showToolBar,
                                 onHideToolbars = { scrollState.hideToolbars() },
                                 onToggleToolbars = { scrollState.toggleToolbars() },
@@ -230,13 +235,14 @@ fun ArticleView(
                 onToggleRead = onToggleRead,
                 onToggleStar = onToggleStar,
                 onSelectNext = { selectNext() },
+                position = toolbarPosition,
             )
 
             SnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = 80.dp)
+                    .padding(bottom = if (toolbarAtTop) 16.dp else 80.dp)
             )
           }
         }
@@ -248,6 +254,7 @@ fun ArticlePullRefresh(
     hasNextArticle: Boolean,
     hasPreviousArticle: Boolean,
     pinToolbars: Boolean,
+    toolbarAtTop: Boolean,
     onSwipe: (swipe: ArticleVerticalSwipe) -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -267,7 +274,11 @@ fun ArticlePullRefresh(
     SwipeRefresh(
         onRefresh = { onSwipe(topSwipe) },
         swipeEnabled = enableTopSwipe,
-        indicatorPadding = if (!pinToolbars) PaddingValues(top = 100.dp) else PaddingValues(),
+        indicatorPadding = if (!pinToolbars) {
+            PaddingValues(top = if (toolbarAtTop) ArticleBarDefaults.topToolbarOffset else 100.dp)
+        } else {
+            PaddingValues()
+        },
         icon = swipeIcon(
             topSwipe,
             relatedArticleIcon = Icons.Rounded.KeyboardArrowUp
@@ -330,10 +341,10 @@ private data class SwipePreferences(
 )
 
 @Composable
-private fun rememberContentPadding(pinToolbars: Boolean): PaddingValues {
+private fun rememberContentPadding(pinToolbars: Boolean, toolbarAtTop: Boolean): PaddingValues {
     return if (pinToolbars) {
         PaddingValues(
-            top = ArticleBarDefaults.topBarOffset,
+            top = if (toolbarAtTop) ArticleBarDefaults.topToolbarOffset else ArticleBarDefaults.topBarOffset,
             bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
         )
     } else {

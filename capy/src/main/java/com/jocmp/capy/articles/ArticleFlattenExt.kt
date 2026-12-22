@@ -12,6 +12,43 @@ import com.jocmp.mallet.LinearTextBlockStyle
 import com.jocmp.mallet.LinearVideo
 import com.jocmp.mallet.LinearVideoSource
 import com.jocmp.mallet.Mallet
+import org.jsoup.Jsoup
+
+// Pup on Tech's Ghost feed omits the preview images. Only supplement this publisher's
+// cards, without replacing the saved feed text or fetching the individual destinations.
+suspend fun Article.withBookmarkThumbnails(fetch: suspend (Article) -> Result<String>): LinearArticle? {
+    val page = url ?: return null
+    if (page.protocol != "https" || page.host != "pupontech.com" || fullContent != Article.FullContentState.NONE) {
+        return null
+    }
+    if (!content.contains("kg-bookmark-card")) return null
+
+    val feed = Jsoup.parseBodyFragment(content, page.toString())
+    val missing = feed.select("figure.kg-bookmark-card, figure[data-sanitized-class*=kg-bookmark-card]")
+        .mapNotNull { it.selectFirst("a[href]") }
+        .filter { it.selectFirst(".kg-bookmark-thumbnail img, [data-sanitized-class=kg-bookmark-thumbnail] img") == null }
+    if (missing.isEmpty()) return null
+
+    val html = fetch(this).getOrNull() ?: return null
+    val previews = Jsoup.parseBodyFragment(html, page.toString())
+        .select("figure.kg-bookmark-card a[href]")
+        .mapNotNull { link ->
+            val src = link.selectFirst(".kg-bookmark-thumbnail img")?.absUrl("src") ?: return@mapNotNull null
+            if (!src.startsWith("https://")) return@mapNotNull null
+            link.absUrl("href") to src
+        }.toMap()
+
+    var added = false
+    for (link in missing) {
+        val src = previews[link.absUrl("href")] ?: continue
+        link.appendElement("div").addClass("kg-bookmark-thumbnail").appendElement("img").attr("src", src)
+        added = true
+    }
+    if (!added) return null
+
+    feed.outputSettings().prettyPrint(false)
+    return copy(content = feed.body().html()).flatten()
+}
 
 fun Article.flatten(): LinearArticle {
     val baseUrl = url?.toString() ?: siteURL.orEmpty()

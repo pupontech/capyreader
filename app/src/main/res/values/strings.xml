@@ -241,6 +241,9 @@
     <string name="settings_reader_title">Reader</string>
     <string name="settings_options_reader_pin_top_toolbar">Pin Toolbars</string>
     <string name="settings_reader_render_math_title">Render math formulas (Experimental)</string>
+    <string name="reader_toolbar_position_label">Reading toolbar position</string>
+    <string name="reader_toolbar_position_bottom">Bottom</string>
+    <string name="reader_toolbar_position_top">Top</string>
 
     <string name="article_bottom_bar_next_article">Go to next article</string>
     <string name="settings_gestures_reader_swipe_down">Swipe Down</string>
@@ -321,6 +324,7 @@
     <string name="full_content_error_generic">Failed to parse article</string>
     <string name="full_content_error_forbidden">Fetch blocked by site</string>
     <string name="feed_nav_drawer_title">Feeds</string>
+    <string name="search_feed_names">Feed names</string>
     <string name="search_bar_placeholder">Search</string>
     <string name="search_no_results">No results found</string>
     <string name="media_save">Save</string>
@@ -392,4 +396,45 @@
     <string name="mark_read_position_toolbar">Toolbar</string>
     <string name="mark_read_position_floating_action_button">Floating Action Button</string>
     <string name="mark_all_read_button_position">Mark All Read Button Position</string>
+    <!-- FreshRSS Article Topics integration -->
+    <string name="nav_headline_topics">Topics</string>
+    <string name="settings_article_topics_title">Topic Sorting</string>
+    <string name="article_topics_assign_topic">Assign topic</string>
+    <string name="article_topics_confirm">Confirm</string>
+    <string name="article_topics_confirmed">Confirmed</string>
+    <string name="article_topics_fix_or_improve">Improve</string>
+    <string name="article_topics_sheet_title">Topic &amp; Sorting Feedback</string>
+    <string name="article_topics_choose_topic">Topic</string>
+    <string name="article_topics_uncategorized">Uncategorized (no topic)</string>
+    <string name="article_topics_uncategorized_desc">Remove automatic topic labels from this article</string>
+    <string name="article_topics_improve_sorting_header">Help improve sorting (optional)</string>
+    <string name="article_topics_note_label">Note for AI advisor</string>
+    <string name="article_topics_note_placeholder">e.g. network switch, not Nintendo Switch</string>
+    <string name="article_topics_keyword_rule_label">Quick keyword rule</string>
+    <string name="article_topics_hint_none">None</string>
+    <string name="article_topics_hint_positive">+ Positive keyword</string>
+    <string name="article_topics_hint_negative">− Negative keyword</string>
+    <string name="article_topics_hint_positive_for">Positive phrase for %1$s</string>
+    <string name="article_topics_hint_negative_for">Block phrase for %1$s</string>
+    <string name="article_topics_passive_mode_hint">Changes sync via FreshRSS labels and are learned after the server debounce window.</string>
+    <string name="article_topics_save_feedback">Save</string>
+    <string name="article_topics_why_sorted">Sorted by %1$s</string>
+    <string name="article_topics_predicted_label">Predicted: %1$s</string>
+    <string name="article_topics_matched_keywords">Matched: %1$s</string>
+    <string name="article_topics_previous_feedback">Recorded feedback: %1$s</string>
+    <string name="article_topics_settings_subtitle">Adaptive learning &amp; rule health from FreshRSS</string>
+    <string name="article_topics_refresh">Refresh</string>
+    <string name="article_topics_overview_title">Learning Status</string>
+    <string name="article_topics_advisor_title">AI Rule Advisor</string>
+    <string name="article_topics_advisor_desc">Analyze your recent topic corrections and notes with AI to suggest keyword &amp; description updates.</string>
+    <string name="article_topics_analyze_button">Analyze corrections with AI</string>
+    <string name="article_topics_apply_selected">Apply selected (%1$d)</string>
+    <string name="article_topics_noisy_keywords_title">Noisy Keywords</string>
+    <string name="article_topics_candidate_keywords_title">Candidate Keywords</string>
+    <string name="article_topics_feed_priors_title">Feed Priors</string>
+    <string name="article_topics_action_demote">Demote</string>
+    <string name="article_topics_action_remove">Remove</string>
+    <string name="article_topics_action_add">Add</string>
+    <string name="article_topics_api_missing_title">FreshRSS API Bridge Not Detected</string>
+    <string name="article_topics_api_missing_body">Install and enable the xExtension-ArticleTopicsApi system extension on your FreshRSS server to enable instant confirmations, sorting explanations, notes, and mobile AI Advisor reviews. Basic topic browsing and label corrections still work via Google Reader API.</string>
 </resources>

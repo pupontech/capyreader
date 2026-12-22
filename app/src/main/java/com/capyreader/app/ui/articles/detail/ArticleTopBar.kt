@@ -94,6 +94,7 @@ fun ArticleTopBar(
                 ),
             ) {
                 TopAppBar(
+                    modifier = Modifier.readerToolbarHitTarget(),
                     navigationIcon = {
                         ArticleNavigationIcon(
                             isFullscreen = isFullscreen,

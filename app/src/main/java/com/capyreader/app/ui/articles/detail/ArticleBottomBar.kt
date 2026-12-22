@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FiberManualRecord
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.capyreader.app.R
 import com.capyreader.app.common.shareArticle
+import com.capyreader.app.preferences.ReaderToolbarPosition
 import com.capyreader.app.ui.articles.FullContentLoadingIcon
 import com.capyreader.app.ui.components.ToolbarTooltip
 import com.jocmp.capy.Article
@@ -55,30 +57,41 @@ fun ArticleBottomBar(
     onToggleRead: () -> Unit,
     onToggleStar: () -> Unit,
     onSelectNext: () -> Unit,
+    position: ReaderToolbarPosition,
 ) {
     val context = LocalContext.current
+    val isTop = position == ReaderToolbarPosition.TOP
+    val tooltipPosition = if (isTop) TooltipAnchorPosition.Below else TooltipAnchorPosition.Above
+    val slideOffset: (Int) -> Int = { if (isTop) -it else it }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .zIndex(1f),
-        contentAlignment = Alignment.BottomCenter
+        contentAlignment = if (isTop) Alignment.TopCenter else Alignment.BottomCenter
     ) {
         AnimatedVisibility(
             visible = show,
-            enter = slideInVertically(initialOffsetY = { it }, animationSpec = slideSpec) + fadeIn(),
-            exit = slideOutVertically(targetOffsetY = { it }, animationSpec = slideSpec) + fadeOut(),
+            enter = slideInVertically(initialOffsetY = slideOffset, animationSpec = slideSpec) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = slideOffset, animationSpec = slideSpec) + fadeOut(),
         ) {
             val view = LocalView.current
+            val toolbarModifier = if (isTop) {
+                Modifier
+                    .statusBarsPadding()
+                    .padding(top = ArticleBarDefaults.TopBarHeight + ArticleBarDefaults.FloatingToolbarBottomGap)
+            } else {
+                Modifier
+                    .navigationBarsPadding()
+                    .padding(bottom = ArticleBarDefaults.FloatingToolbarBottomGap)
+            }
 
             HorizontalFloatingToolbar(
                 expanded = true,
-                modifier = Modifier
-                    .navigationBarsPadding()
-                    .padding(bottom = ArticleBarDefaults.FloatingToolbarBottomGap),
+                modifier = toolbarModifier.readerToolbarHitTarget(),
             ) {
                 ToolbarTooltip(
-                    positioning = TooltipAnchorPosition.Above,
+                    positioning = tooltipPosition,
                     message = stringResource(R.string.article_view_mark_as_read)
                 ) {
                     IconButton(onClick = { onToggleRead() }) {
@@ -90,7 +103,7 @@ fun ArticleBottomBar(
                     }
                 }
                 ToolbarTooltip(
-                    positioning = TooltipAnchorPosition.Above,
+                    positioning = tooltipPosition,
                     message = stringResource(R.string.article_view_star)
                 ) {
                     IconButton(onClick = { onToggleStar() }) {
@@ -102,7 +115,7 @@ fun ArticleBottomBar(
                     }
                 }
                 ToolbarTooltip(
-                    positioning = TooltipAnchorPosition.Above,
+                    positioning = tooltipPosition,
                     message = stringResource(R.string.article_bottom_bar_next_article)
                 ) {
                     IconButton(
@@ -120,7 +133,7 @@ fun ArticleBottomBar(
                     }
                 }
                 ToolbarTooltip(
-                    positioning = TooltipAnchorPosition.Above,
+                    positioning = tooltipPosition,
                     message = stringResource(R.string.extract_full_content)
                 ) {
                     IconButton(onClick = { onToggleExtractContent() }) {
@@ -136,7 +149,7 @@ fun ArticleBottomBar(
                     }
                 }
                 ToolbarTooltip(
-                    positioning = TooltipAnchorPosition.Above,
+                    positioning = tooltipPosition,
                     message = stringResource(R.string.article_share)
                 ) {
                     IconButton(onClick = { context.shareArticle(article = article) }) {

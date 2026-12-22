@@ -35,6 +35,7 @@ import com.capyreader.app.ui.articles.ArticleStatusIcon
 import com.capyreader.app.ui.articles.CountBadge
 import com.capyreader.app.ui.articles.ListTitle
 import com.capyreader.app.ui.articles.SavedSearchRow
+import com.capyreader.app.ui.articles.topics.TopicsAndLabelsSections
 import com.capyreader.app.ui.articles.list.MarkAllReadMenu
 import com.capyreader.app.ui.fixtures.PreviewKoinApplication
 import com.capyreader.app.ui.navigationTitle
@@ -206,21 +207,12 @@ fun FeedList(
 
         Spacer(Modifier.height(8.dp))
 
-        if (savedSearches.isNotEmpty()) {
-            FeedListDivider()
-            FeedGroupList(
-                type = FeedGroup.SAVED_SEARCHES,
-                title = stringResource(source.savedSearchNavTitle),
-            ) {
-                savedSearches.forEach {
-                    SavedSearchRow(
-                        onSelect = onSelectSavedSearch,
-                        selected = filter.isSavedSearchSelected(it),
-                        savedSearch = it,
-                    )
-                }
-            }
-        }
+        TopicsAndLabelsSections(
+            source = source,
+            filter = filter,
+            savedSearches = savedSearches,
+            onSelectSavedSearch = onSelectSavedSearch,
+        )
 
         if (folders.isNotEmpty()) {
             FeedListDivider()

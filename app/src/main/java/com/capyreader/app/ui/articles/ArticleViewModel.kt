@@ -15,6 +15,7 @@ import com.jocmp.capy.Account
 import com.jocmp.capy.Article
 import com.jocmp.capy.SavedSearch
 import com.jocmp.capy.articles.flatten
+import com.jocmp.capy.articles.withBookmarkThumbnails
 import com.jocmp.mallet.LinearArticle
 import com.jocmp.capy.common.launchIO
 import com.jocmp.capy.common.launchUI
@@ -197,6 +198,16 @@ class ArticleViewModel(
             },
             onFailure = { Result.failure(it) }
         )
+    }
+
+    suspend fun loadBookmarkThumbnails(target: Article) {
+        val original = flattenedArticle ?: return
+        val enriched = withContext(Dispatchers.IO) {
+            target.withBookmarkThumbnails(account::fetchFullContent)
+        } ?: return
+        if (article?.id == target.id && article?.fullContent == target.fullContent && flattenedArticle === original) {
+            flattenedArticle = enriched
+        }
     }
 
     private suspend fun display(article: Article) {

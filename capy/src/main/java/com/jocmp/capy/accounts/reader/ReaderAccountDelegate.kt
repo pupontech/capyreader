@@ -357,7 +357,7 @@ internal class ReaderAccountDelegate(
     private suspend fun refreshSavedSearchArticles(savedSearchID: String) {
         val ids = fetchAllItemIDs(stream = UserLabel(savedSearchID)) ?: return
 
-        savedSearchRecords.deleteOrphanedEntries(savedSearchID, excludedIDs = ids)
+        savedSearchRecords.syncArticles(savedSearchID, articleIDs = ids)
     }
 
     private fun upsertSavedSearch(tag: Tag) {

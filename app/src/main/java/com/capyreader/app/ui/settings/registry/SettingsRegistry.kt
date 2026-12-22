@@ -114,6 +114,7 @@ object SettingsRegistry {
                         Setting.READER_IMAGES,
                         Setting.STICKY_FULL_CONTENT,
                         Setting.PIN_TOOLBARS,
+                        Setting.READER_TOOLBAR_POSITION,
                         Setting.RENDER_MATH,
                     ),
                 ),
@@ -169,6 +170,7 @@ object SettingsRegistry {
             )
 
             SettingsPanel.Notifications,
+            SettingsPanel.ArticleTopics,
             SettingsPanel.About -> emptyList()
         }
     }
@@ -221,6 +223,7 @@ object SettingsRegistry {
             Setting.READER_IMAGES -> R.string.reader_image_visibility_label
             Setting.STICKY_FULL_CONTENT -> R.string.settings_option_full_content_title
             Setting.PIN_TOOLBARS -> R.string.settings_options_reader_pin_top_toolbar
+            Setting.READER_TOOLBAR_POSITION -> R.string.reader_toolbar_position_label
             Setting.RENDER_MATH -> R.string.settings_reader_render_math_title
             Setting.IN_APP_BROWSER -> R.string.settings_option_in_app_browser
             Setting.READER_SWIPE_DOWN -> R.string.settings_gestures_reader_swipe_down
@@ -265,6 +268,10 @@ object SettingsRegistry {
             )
 
             Setting.PURE_BLACK -> listOf(R.string.theme_mode_dark)
+            Setting.READER_TOOLBAR_POSITION -> listOf(
+                R.string.reader_toolbar_position_bottom,
+                R.string.reader_toolbar_position_top,
+            )
             Setting.MARK_ALL_READ_POSITION -> listOf(
                 R.string.mark_read_position_toolbar,
                 R.string.mark_read_position_floating_action_button,
@@ -299,7 +306,9 @@ object SettingsRegistry {
             return emptyList()
         }
 
-        val panelResults = SettingsPanel.items.mapNotNull { panel ->
+        val panelResults = SettingsPanel.items
+            .filter { it != SettingsPanel.ArticleTopics || environment.source == Source.FRESHRSS }
+            .mapNotNull { panel ->
             val title = resolve(panel.title)
 
             if (matches(terms, listOf(title))) {

@@ -82,6 +82,31 @@ internal class SavedSearchRecords(private val database: Database) {
         }
     }
 
+    internal fun syncArticles(savedSearchID: String, articleIDs: List<String>) {
+        val keptIDs = articleIDs.toSet()
+
+        database.transaction {
+            val existingIDs = savedSearchQueries
+                .articlesBySavedSearchID(savedSearchID)
+                .executeAsList()
+                .toSet()
+
+            (keptIDs - existingIDs).chunked(MAX_IDS_PER_QUERY).forEach { batchIDs ->
+                savedSearchQueries.upsertExistingArticles(savedSearchID, batchIDs)
+            }
+
+            existingIDs
+                .filterNot { keptIDs.contains(it) }
+                .chunked(MAX_IDS_PER_QUERY)
+                .forEach { batchIDs ->
+                    savedSearchQueries.deleteArticles(
+                        savedSearchID = savedSearchID,
+                        articleIDs = batchIDs,
+                    )
+                }
+        }
+    }
+
     internal suspend fun updateShowUnreadBadge(id: String, enabled: Boolean) = withIOContext {
         savedSearchQueries.updateShowUnreadBadge(
             enabled = enabled,

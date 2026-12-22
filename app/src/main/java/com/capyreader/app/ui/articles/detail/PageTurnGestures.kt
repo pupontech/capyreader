@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -36,6 +36,7 @@ import org.koin.compose.koinInject
 fun PageTurnGestures(
     scrollState: ScrollState,
     pinToolbars: Boolean,
+    toolbarAtTop: Boolean,
     showToolbars: Boolean,
     onHideToolbars: () -> Unit,
     onToggleToolbars: () -> Unit,
@@ -46,13 +47,15 @@ fun PageTurnGestures(
     val enableTaps by appPreferences.readerOptions.enablePagingTapGesture.collectChangesWithCurrent()
     val enableKeys by appPreferences.readerOptions.enablePageTurnKeys.collectChangesWithCurrent()
     val showTapZoneHint by appPreferences.readerOptions.showTapZoneHint.collectChangesWithCurrent()
-    val visibleInsets by rememberUpdatedState(pageInsets(pinToolbars, showToolbars))
-    val hiddenInsets by rememberUpdatedState(pageInsets(pinToolbars, showToolbars = false))
+    val visibleInsets by rememberUpdatedState(pageInsets(pinToolbars, showToolbars, toolbarAtTop))
+    val hiddenInsets by rememberUpdatedState(pageInsets(pinToolbars, showToolbars = false, toolbarAtTop = toolbarAtTop))
     val currentOnHideToolbars by rememberUpdatedState(onHideToolbars)
+    val currentOnToggleToolbars = rememberUpdatedState(onToggleToolbars)
     val currentEnableTaps by rememberUpdatedState(enableTaps)
     val currentOnTurnPastArticle by rememberUpdatedState(onTurnPastArticle)
     val scope = rememberCoroutineScope()
     val keys = LocalPageTurnKeys.current
+    val onCenterTap = remember { { currentOnToggleToolbars.value.invoke() } }
 
     val scrollPage = remember(scrollState) {
         suspend { direction: PageDirection ->
@@ -112,9 +115,9 @@ fun PageTurnGestures(
 
     Box(
         modifier = Modifier.pageTapZones(
-            enabled = enableTaps,
+            enabled = enableTaps && !showTapZoneHint,
             onTurn = turn,
-            onCenterTap = onToggleToolbars,
+            onCenterTap = onCenterTap,
         )
     ) {
         content()
@@ -147,27 +150,22 @@ private fun Modifier.pageTapZones(
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val direction = edgeDirection(down.position.x / size.width)
+            val up = awaitUnhandledTap(down) ?: return@awaitEachGesture
 
             if (direction != null) {
-                val up = awaitEdgeTap(down) ?: return@awaitEachGesture
-
                 up.consume()
                 onTurn(direction)
-            } else if (awaitUnhandledTap(down)) {
+            } else {
                 onCenterTap()
             }
         }
     }
 }
 
-private suspend fun AwaitPointerEventScope.awaitEdgeTap(down: PointerInputChange): PointerInputChange? {
-    return awaitTap(down, PointerEventPass.Initial)
-}
+private suspend fun AwaitPointerEventScope.awaitUnhandledTap(down: PointerInputChange): PointerInputChange? {
+    val up = awaitTap(down, PointerEventPass.Final) ?: return null
 
-private suspend fun AwaitPointerEventScope.awaitUnhandledTap(down: PointerInputChange): Boolean {
-    val up = awaitTap(down, PointerEventPass.Final) ?: return false
-
-    return !up.isConsumed
+    return up.takeUnless { it.isConsumed }
 }
 
 private suspend fun AwaitPointerEventScope.awaitTap(
@@ -176,14 +174,18 @@ private suspend fun AwaitPointerEventScope.awaitTap(
 ): PointerInputChange? {
     while (true) {
         val event = awaitPointerEvent(pass)
+        if (event.changes.any { it.id != down.id }) return null
+
         val change = event.changes.firstOrNull { it.id == down.id } ?: return null
+        if (change.isConsumed) return null
+
         val distance = (change.position - down.position).getDistance()
 
         if (distance > viewConfiguration.touchSlop || isLongPress(down, change)) {
             return null
         }
 
-        if (change.changedToUp()) {
+        if (change.changedToUpIgnoreConsumed()) {
             return change
         }
     }
@@ -207,7 +209,7 @@ private fun edgeDirection(zone: Float): PageDirection? {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun pageInsets(pinToolbars: Boolean, showToolbars: Boolean): PageInsets {
+private fun pageInsets(pinToolbars: Boolean, showToolbars: Boolean, toolbarAtTop: Boolean): PageInsets {
     if (pinToolbars) {
         return PageInsets(top = 0f, bottom = 0f)
     }
@@ -222,8 +224,8 @@ private fun pageInsets(pinToolbars: Boolean, showToolbars: Boolean): PageInsets 
             .asPaddingValues()
             .calculateBottomPadding()
 
-        top = ArticleBarDefaults.topBarOffset
-        bottom = ArticleBarDefaults.BottomBarHeight + navigationBar
+        top = if (toolbarAtTop) ArticleBarDefaults.topToolbarOffset else ArticleBarDefaults.topBarOffset
+        bottom = if (toolbarAtTop) 0.dp else ArticleBarDefaults.BottomBarHeight + navigationBar
     }
 
     return with(LocalDensity.current) {

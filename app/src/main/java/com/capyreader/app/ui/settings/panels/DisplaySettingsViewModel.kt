@@ -9,6 +9,7 @@ import com.capyreader.app.common.ImagePreview
 import com.capyreader.app.preferences.AppPreferences
 import com.capyreader.app.preferences.BadgeStyle
 import com.capyreader.app.preferences.ReaderImageVisibility
+import com.capyreader.app.preferences.ReaderToolbarPosition
 import com.capyreader.app.preferences.ThemeMode
 import com.capyreader.app.ui.articles.ArticleListFontScale
 import com.jocmp.capy.Account
@@ -66,6 +67,9 @@ class DisplaySettingsViewModel(
 
     val renderMath = appPreferences.readerOptions.renderMath
 
+    var toolbarPosition by mutableStateOf(appPreferences.readerOptions.toolbarPosition.get())
+        private set
+
     var imageVisibility by mutableStateOf(appPreferences.readerOptions.imageVisibility.get())
         private set
 
@@ -90,6 +94,12 @@ class DisplaySettingsViewModel(
 
     fun updatePinArticleBars(pinBars: Boolean) {
         appPreferences.readerOptions.pinToolbars.set(pinBars)
+    }
+
+    fun updateToolbarPosition(toolbarPosition: ReaderToolbarPosition) {
+        appPreferences.readerOptions.toolbarPosition.set(toolbarPosition)
+
+        this.toolbarPosition = toolbarPosition
     }
 
     fun updateFontScale(fontScale: ArticleListFontScale) {

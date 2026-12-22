@@ -395,6 +395,33 @@ class MalletTest {
     }
 
     @Test
+    fun `FreshRSS bookmark figures keep titles descriptions and separate link targets`() {
+        val html = """
+            <figure data-sanitized-class="kg-card kg-bookmark-card">
+              <a href="/one"><div data-sanitized-class="kg-bookmark-content">
+                <div data-sanitized-class="kg-bookmark-title">First</div>
+                <small><div data-sanitized-class="kg-bookmark-description">Preview</div></small>
+              </div></a>
+            </figure>
+            <figure data-sanitized-class="kg-card kg-bookmark-card">
+              <a href="/two"><div data-sanitized-class="kg-bookmark-title">Second</div></a>
+            </figure>
+            <p>After</p>
+        """.trimIndent()
+
+        val texts = Mallet.flatten(html, baseUrl).getOrThrow().elements.filterIsInstance<LinearText>()
+
+        assertEquals(listOf("First\nPreview", "Second", "After"), texts.map { it.text })
+        assertEquals(
+            listOf(
+                LinearTextAnnotation(LinearTextAnnotationLink("$baseUrl/one"), 0, 12),
+                LinearTextAnnotation(LinearTextAnnotationLink("$baseUrl/two"), 0, 5),
+            ),
+            texts.flatMap { it.annotations }.filter { it.data is LinearTextAnnotationLink },
+        )
+    }
+
+    @Test
     fun `simple figure image with figcaption`() {
         val html = "<html><body><figure><img src=\"https://example.com/image.jpg\"/><figcaption>Alt <b>t</b>ext</figcaption></figure></body></html>"
 

@@ -21,8 +21,11 @@ import com.capyreader.app.ui.LocalLinkOpener
 import com.capyreader.app.ui.articles.audio.AudioPlayerController
 import com.capyreader.app.ui.articles.detail.ArticleView
 import com.capyreader.app.ui.articles.detail.CapyPlaceholder
+import com.capyreader.app.ui.articles.detail.rememberImageVisibility
 import com.capyreader.app.ui.isSinglePane
 import com.capyreader.app.ui.articles.list.LabelBottomSheet
+import com.capyreader.app.ui.articles.topics.LocalArticleTopicsHost
+import com.capyreader.app.ui.articles.topics.rememberArticleTopicsHostState
 import com.capyreader.app.ui.provideLinkOpener
 import com.capyreader.app.ui.rememberLocalConnectivity
 import org.koin.androidx.compose.koinViewModel
@@ -68,6 +71,13 @@ fun ArticleDetailScreen(
     var labelSheetArticleID by remember { mutableStateOf<String?>(null) }
     val articleLabels by remember(labelSheetArticleID) { viewModel.getArticleLabels(labelSheetArticleID) }
         .collectAsState(initial = emptyList())
+    val currentArticleLabels by remember(article?.id) { viewModel.getArticleLabels(article?.id) }
+        .collectAsState(initial = emptyList())
+    val topicsHost = rememberArticleTopicsHostState(
+        articleID = article?.id,
+        savedSearches = savedSearches,
+        currentArticleLabelIDs = currentArticleLabels,
+    )
 
     val labelsActions = remember(savedSearches, labelSheetArticleID, articleLabels) {
         LabelsActions(
@@ -95,6 +105,7 @@ fun ArticleDetailScreen(
         LocalFullContent provides fullContent,
         LocalArticleActions provides articleActions,
         LocalLabelsActions provides labelsActions,
+        LocalArticleTopicsHost provides topicsHost,
         LocalConnectivity provides connectivity,
         LocalLinkOpener provides provideLinkOpener(context),
     ) {
@@ -110,6 +121,11 @@ fun ArticleDetailScreen(
                 }
             }
         } else {
+            if (current.id == articleID && rememberImageVisibility()) {
+                LaunchedEffect(current.id, current.fullContent) {
+                    viewModel.loadBookmarkThumbnails(current)
+                }
+            }
             ArticleView(
                 article = current,
                 previousArticleID = viewModel.previousArticleID,

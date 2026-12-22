@@ -645,6 +645,7 @@ fun ArticleScreen(
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
+                val (feedMode, setFeedMode) = rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
                 val searchListState = androidx.compose.foundation.lazy.rememberLazyListState()
                 val searchHighWaterMark = rememberSaveable { mutableIntStateOf(-1) }
                 val (scrolledQuery, setScrolledQuery) = rememberSaveable { mutableStateOf<String?>(null) }
@@ -660,7 +661,7 @@ fun ArticleScreen(
                 MarkReadOnScrollEffect(
                     listState = searchListState,
                     articles = searchResults,
-                    active = true,
+                    active = !feedMode,
                     scrollHighWaterMark = searchHighWaterMark.intValue,
                     updateScrollHighWaterMark = { index ->
                         searchHighWaterMark.intValue = maxOf(searchHighWaterMark.intValue, index)
@@ -674,6 +675,13 @@ fun ArticleScreen(
                 SearchView(
                     search = search,
                     results = searchResults,
+                    feeds = allFeeds,
+                    feedMode = feedMode,
+                    setFeedMode = setFeedMode,
+                    onSelectFeed = { feed ->
+                        search.clear()
+                        openNextList { viewModel.selectFeed(feed.id) }
+                    },
                     listState = searchListState,
                     selectedArticleID = selectedArticleID,
                     dimReadArticles = filter.status != ArticleStatus.STARRED,

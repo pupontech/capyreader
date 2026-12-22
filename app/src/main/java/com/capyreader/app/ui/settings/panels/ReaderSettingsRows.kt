@@ -7,6 +7,7 @@ import com.capyreader.app.R
 import com.capyreader.app.common.RowItem
 import com.capyreader.app.preferences.ArticleVerticalSwipe
 import com.capyreader.app.preferences.ReaderImageVisibility
+import com.capyreader.app.preferences.ReaderToolbarPosition
 import com.capyreader.app.ui.articles.detail.ArticleStylePicker
 import com.capyreader.app.ui.collectChangesWithCurrent
 import com.capyreader.app.ui.components.TextSwitch
@@ -54,6 +55,19 @@ fun PinToolbarsRow(viewModel: DisplaySettingsViewModel = koinViewModel()) {
             title = stringResource(R.string.settings_options_reader_pin_top_toolbar),
         )
     }
+}
+
+@Composable
+fun ToolbarPositionRow(viewModel: DisplaySettingsViewModel = koinViewModel()) {
+    PreferenceSelect(
+        selected = viewModel.toolbarPosition,
+        update = viewModel::updateToolbarPosition,
+        options = ReaderToolbarPosition.entries,
+        label = R.string.reader_toolbar_position_label,
+        optionText = {
+            stringResource(it.translationKey)
+        }
+    )
 }
 
 @Composable

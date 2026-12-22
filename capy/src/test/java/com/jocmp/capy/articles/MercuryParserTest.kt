@@ -1,5 +1,9 @@
 package com.jocmp.capy.articles
 
+import com.jocmp.mallet.LinearImage
+import com.jocmp.mallet.LinearText
+import com.jocmp.mallet.LinearTextAnnotationLink
+import com.jocmp.mallet.Mallet
 import kotlinx.coroutines.test.runTest
 import java.net.URL
 import kotlin.test.Test
@@ -9,6 +13,37 @@ import kotlin.test.assertTrue
 
 class MercuryParserTest {
     private val url = URL("https://example.com/posts/hello-world")
+
+    @Test
+    fun `Ghost bookmark keeps both its thumbnail and linked text in full content`() = runTest {
+        val html = """
+            <article>
+              <p>${"This is the opening paragraph of a link roundup. ".repeat(8)}</p>
+              <h2 id="tools-and-links">Tools and links</h2>
+              <figure class="kg-card kg-bookmark-card">
+                <a class="kg-bookmark-container" href="/post">
+                  <div class="kg-bookmark-content">
+                    <div class="kg-bookmark-title">Post title</div>
+                    <div class="kg-bookmark-description">Post description</div>
+                    <div class="kg-bookmark-metadata"><img src="/icon.png"></div>
+                  </div>
+                  <div class="kg-bookmark-thumbnail"><img src="/preview.jpg"></div>
+                </a>
+              </figure>
+              <p>${"This is the closing paragraph of the article. ".repeat(8)}</p>
+            </article>
+        """.trimIndent()
+        val content = MercuryParser { Result.success(html) }.fetch(url).getOrThrow()
+        val elements = Mallet.flatten(content, url.toString()).getOrThrow().elements
+        val texts = elements.filterIsInstance<LinearText>()
+        val image = elements.filterIsInstance<LinearImage>().single()
+        assertEquals("https://example.com/preview.jpg", image.sources.single().imgUri)
+        assertEquals("https://example.com/post", image.link)
+
+        assertTrue(texts.any { it.text == "Tools and links" })
+        val card = texts.single { it.text == "Post title\nPost description" }
+        assertTrue(card.annotations.any { it.data == LinearTextAnnotationLink("https://example.com/post") })
+    }
 
     @Test
     fun `extracts the article body from fetched html`() = runTest {

@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Article
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
@@ -49,6 +50,11 @@ sealed class SettingsPanel(@StringRes val title: Int) {
     }
 
     @Parcelize
+    data object ArticleTopics : SettingsPanel(title = R.string.settings_article_topics_title), Parcelable {
+        override fun icon() = Icons.Rounded.AutoAwesome
+    }
+
+    @Parcelize
     data object About : SettingsPanel(title = R.string.settings_about_title), Parcelable {
         override fun icon() = Icons.Rounded.Info
     }
@@ -61,6 +67,7 @@ sealed class SettingsPanel(@StringRes val title: Int) {
                 Reader,
                 Display,
                 Notifications,
+                ArticleTopics,
                 Advanced,
                 About,
             )

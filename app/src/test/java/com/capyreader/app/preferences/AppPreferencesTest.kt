@@ -39,6 +39,21 @@ class AppPreferencesTest {
     }
 
     @Test
+    fun `toolbar position defaults to bottom and can move to top`() {
+        assertEquals(
+            ReaderToolbarPosition.BOTTOM,
+            appPreferences.readerOptions.toolbarPosition.get()
+        )
+
+        appPreferences.readerOptions.toolbarPosition.set(ReaderToolbarPosition.TOP)
+
+        assertEquals(
+            ReaderToolbarPosition.TOP,
+            appPreferences.readerOptions.toolbarPosition.get()
+        )
+    }
+
+    @Test
     fun `sort order falls back to the legacy sort order`() {
         PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication())
             .edit()

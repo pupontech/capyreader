@@ -5,4 +5,5 @@ enum class FeedGroup {
     FEEDS,
     FOLDERS,
     SAVED_SEARCHES,
+    TOPICS,
 }

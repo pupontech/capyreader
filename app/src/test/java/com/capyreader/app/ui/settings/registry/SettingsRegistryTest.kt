@@ -102,6 +102,17 @@ class SettingsRegistryTest {
     }
 
     @Test
+    fun `search finds reading toolbar position in reader settings`() {
+        val results = SettingsRegistry.search("reading toolbar", local, resolve)
+            .filter { it.setting != null }
+
+        assertEquals(
+            listOf(Setting.READER_TOOLBAR_POSITION to "Reader > Content"),
+            results.map { it.setting to it.path.joinToString(" > ") },
+        )
+    }
+
+    @Test
     fun `search skips unavailable settings`() {
         val settings = SettingsRegistry.search("filters", feedbin, resolve).map { it.setting }
 

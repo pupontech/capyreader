@@ -100,6 +100,12 @@ class AppPreferences(context: Context) {
         val pinToolbars: Preference<Boolean>
             get() = preferenceStore.getBoolean("article_pin_top_bar", false)
 
+        val toolbarPosition: Preference<ReaderToolbarPosition>
+            get() = preferenceStore.getEnum(
+                "article_toolbar_position",
+                ReaderToolbarPosition.default
+            )
+
         val fontSize: Preference<Int>
             get() = preferenceStore.getInt("article_font_size", FontSize.DEFAULT)
 

@@ -4,6 +4,11 @@ import com.jocmp.mercury.dsl.Doc
 import com.jocmp.mercury.dsl.Selection
 import com.jocmp.mercury.extractors.generic.content.scoring.getWeight
 import com.jocmp.mercury.utils.text.normalizeSpaces
+import org.jsoup.nodes.Element
+
+// Ghost generates heading IDs from section names like "Tools" and "Links".
+internal fun Element.isBookmarkHeading(): Boolean =
+    tagName() in HEADER_TAGS && nextElementSibling()?.hasClass("kg-bookmark-card") == true
 
 fun cleanHeaders(
     article: Selection,
@@ -13,7 +18,7 @@ fun cleanHeaders(
     article.find(HEADER_TAG_LIST).each { _, header ->
         val sel = doc.wrap(header)
 
-        if (header.hasClass(KEEP_CLASS)) {
+        if (header.hasClass(KEEP_CLASS) || header.isBookmarkHeading()) {
             return@each
         }
 

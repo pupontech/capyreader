@@ -132,14 +132,16 @@ fun SettingsList(
                         .padding(vertical = 16.dp)
                 ) {
                     if (query.isBlank()) {
-                        SettingsPanel.items.forEach { panel ->
-                            PanelItem(
-                                panel = panel,
-                                selected = panel == selected,
-                                enabled = panel != SettingsPanel.Notifications || notificationsGate.enabled,
-                                onClick = { navigate(panel) },
-                            )
-                        }
+                        SettingsPanel.items
+                            .filter { it != SettingsPanel.ArticleTopics || environment.source == Source.FRESHRSS }
+                            .forEach { panel ->
+                                PanelItem(
+                                    panel = panel,
+                                    selected = panel == selected,
+                                    enabled = panel != SettingsPanel.Notifications || notificationsGate.enabled,
+                                    onClick = { navigate(panel) },
+                                )
+                            }
                     } else {
                         SettingsSearchResults(
                             query = query,

@@ -1,19 +1,26 @@
 package com.capyreader.app.ui.articles.list
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
@@ -23,7 +30,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -40,6 +49,7 @@ import com.capyreader.app.ui.articles.listPaneInsets
 import com.capyreader.app.ui.components.ArticleSearch
 import com.capyreader.app.ui.components.SearchTextField
 import com.jocmp.capy.Article
+import com.jocmp.capy.Feed
 import com.jocmp.capy.MarkRead
 
 /**
@@ -53,6 +63,10 @@ import com.jocmp.capy.MarkRead
 fun SearchView(
     search: ArticleSearch,
     results: LazyPagingItems<Article>,
+    feeds: List<Feed>,
+    feedMode: Boolean,
+    setFeedMode: (Boolean) -> Unit,
+    onSelectFeed: (Feed) -> Unit,
     listState: LazyListState,
     selectedArticleID: String?,
     dimReadArticles: Boolean,
@@ -61,13 +75,17 @@ fun SearchView(
     onSelect: (article: Article) -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
-    val query = search.query.orEmpty()
+    val (feedQuery, setFeedQuery) = rememberSaveable { mutableStateOf("") }
+    val query = if (feedMode) feedQuery else search.query.orEmpty()
+    val updateQuery = if (feedMode) setFeedQuery else search.update
 
-    ScrollToSelectedArticleEffect(
-        selectedArticleKey = selectedArticleID,
-        articles = results,
-        listState = listState,
-    )
+    if (!feedMode) {
+        ScrollToSelectedArticleEffect(
+            selectedArticleKey = selectedArticleID,
+            articles = results,
+            listState = listState,
+        )
+    }
 
     Surface(
         modifier = Modifier
@@ -92,14 +110,14 @@ fun SearchView(
                         SearchTextField(
                             placeholder = { Text(stringResource(R.string.search_bar_placeholder)) },
                             value = query,
-                            onValueChange = search.update,
+                            onValueChange = updateQuery,
                             colors = TextFieldDefaults.colors(
                                 focusedIndicatorColor = Color.Transparent,
                                 unfocusedIndicatorColor = Color.Transparent,
                             ),
                             trailingIcon = {
                                 if (query.isNotEmpty()) {
-                                    IconButton(onClick = { search.update("") }) {
+                                    IconButton(onClick = { updateQuery("") }) {
                                         Icon(
                                             imageVector = Icons.Rounded.Close,
                                             contentDescription = null
@@ -120,16 +138,23 @@ fun SearchView(
                 )
             }
         ) { padding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-            ) {
-                if (query.isNotBlank() && results.itemCount == 0) {
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                FilterChip(
+                    selected = feedMode,
+                    onClick = {
+                        if (feedMode) search.update(query) else setFeedQuery(query)
+                        setFeedMode(!feedMode)
+                    },
+                    label = { Text(stringResource(R.string.search_feed_names)) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                if (feedMode) {
+                    FeedResults(feeds, query, onSelectFeed)
+                } else if (query.isNotBlank() && results.itemCount == 0) {
                     Text(
                         text = stringResource(R.string.search_no_results),
                         modifier = Modifier
-                            .align(Alignment.TopCenter)
+                            .align(Alignment.CenterHorizontally)
                             .padding(top = 32.dp)
                     )
                 } else {
@@ -150,6 +175,34 @@ fun SearchView(
     LaunchedEffect(Unit) {
         if (query.isBlank()) {
             focusRequester.requestFocus()
+        }
+    }
+}
+
+@Composable
+private fun FeedResults(feeds: List<Feed>, query: String, onSelect: (Feed) -> Unit) {
+    val matches = remember(feeds, query) {
+        val term = query.trim()
+        feeds.filter { it.title.contains(term, ignoreCase = true) }
+            .distinctBy { it.id }
+            .sortedBy { it.title.lowercase() }
+    }
+    val state = rememberLazyListState()
+    LaunchedEffect(query) { state.scrollToItem(0) }
+
+    LazyColumn(
+        state = state,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        if (matches.isEmpty()) {
+            item { Text(stringResource(R.string.search_no_results), Modifier.padding(top = 32.dp)) }
+        }
+        items(matches, key = { it.id }) { feed ->
+            ListItem(
+                supportingContent = { Text(feed.siteURL.ifBlank { feed.feedURL }) },
+                modifier = Modifier.clickable { onSelect(feed) },
+            ) { Text(feed.title) }
         }
     }
 }

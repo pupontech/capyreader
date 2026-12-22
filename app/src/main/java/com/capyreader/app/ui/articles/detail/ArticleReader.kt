@@ -66,6 +66,7 @@ fun ArticleReader(
     flattened: LinearArticle?,
     scrollState: ScrollState,
     pinToolbars: Boolean,
+    toolbarAtTop: Boolean,
     showToolbars: Boolean,
     onHideToolbars: () -> Unit,
     onToggleToolbars: () -> Unit,
@@ -217,6 +218,7 @@ fun ArticleReader(
         ScrollableArticle(
             scrollState = scrollState,
             pinToolbars = pinToolbars,
+            toolbarAtTop = toolbarAtTop,
             showToolbars = showToolbars,
             onHideToolbars = onHideToolbars,
             onToggleToolbars = onToggleToolbars,
@@ -265,6 +267,7 @@ fun ArticleReader(
 private fun ScrollableArticle(
     scrollState: ScrollState,
     pinToolbars: Boolean,
+    toolbarAtTop: Boolean,
     showToolbars: Boolean,
     onHideToolbars: () -> Unit,
     onToggleToolbars: () -> Unit,
@@ -275,6 +278,7 @@ private fun ScrollableArticle(
     PageTurnGestures(
         scrollState = scrollState,
         pinToolbars = pinToolbars,
+        toolbarAtTop = toolbarAtTop,
         showToolbars = showToolbars,
         onHideToolbars = onHideToolbars,
         onToggleToolbars = onToggleToolbars,
@@ -293,7 +297,11 @@ private fun ScrollableArticle(
                         }
                 ) {
                     if (!pinToolbars) {
-                        Spacer(Modifier.height(ArticleBarDefaults.topBarOffset))
+                        Spacer(
+                            Modifier.height(
+                                if (toolbarAtTop) ArticleBarDefaults.topToolbarOffset else ArticleBarDefaults.topBarOffset
+                            )
+                        )
                     }
                     CompositionLocalProvider(LocalReaderPageHeight provides pageHeight) {
                         content()

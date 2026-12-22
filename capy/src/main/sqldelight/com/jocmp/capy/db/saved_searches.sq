@@ -53,6 +53,15 @@ VALUES (
     :article_id
 );
 
+upsertExistingArticles:
+INSERT OR IGNORE INTO saved_search_articles(
+  saved_search_id,
+  article_id
+)
+SELECT :saved_search_id, id
+FROM articles
+WHERE id IN :articleIDs;
+
 deleteOrphaned {
     DELETE FROM saved_searches WHERE id NOT IN :excludedIDs;
 

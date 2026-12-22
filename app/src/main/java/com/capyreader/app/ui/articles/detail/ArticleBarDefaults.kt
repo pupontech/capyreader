@@ -15,4 +15,7 @@ object ArticleBarDefaults {
 
     val topBarOffset: Dp
         @Composable get() = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + TopBarHeight
+
+    val topToolbarOffset: Dp
+        @Composable get() = topBarOffset + FloatingToolbarHeight + FloatingToolbarBottomGap
 }
