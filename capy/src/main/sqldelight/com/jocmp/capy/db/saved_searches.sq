@@ -32,7 +32,7 @@ FROM saved_searches
 WHERE id = :id;
 
 upsert:
-INSERT OR REPLACE INTO saved_searches(
+INSERT INTO saved_searches(
     id,
     name,
     query_text
@@ -41,7 +41,10 @@ VALUES (
   :id,
   :name,
   :query_text
-);
+)
+ON CONFLICT(id) DO UPDATE
+SET name = excluded.name,
+query_text = excluded.query_text;
 
 upsertArticle:
 INSERT OR IGNORE INTO saved_search_articles(

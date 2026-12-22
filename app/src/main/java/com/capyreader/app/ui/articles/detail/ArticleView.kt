@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Article
@@ -242,7 +243,15 @@ fun ArticleView(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = if (toolbarAtTop) 16.dp else 80.dp)
+                    .then(
+                        if (toolbarAtTop) {
+                            Modifier
+                                .navigationBarsPadding()
+                                .padding(bottom = 16.dp)
+                        } else {
+                            Modifier.padding(bottom = 80.dp)
+                        }
+                    )
             )
           }
         }

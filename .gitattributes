@@ -1,3 +1,8 @@
+# Test fixtures and shell scripts need LF, even on Windows with core.autocrlf=true.
+* text=auto eol=lf
+# Already stored as CRLF, which cmd.exe expects.
+gradlew.bat -text
+
 article_forge/articles/fixtures/**/* linguist-generated=true
 article_forge/public/**/* linguist-generated=true
 capy/src/main/assets/*.css linguist-generated=true

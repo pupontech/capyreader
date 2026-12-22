@@ -16,9 +16,13 @@ import com.jocmp.capy.accounts.reader.topics.LearningSummaryResponse
 import com.jocmp.capy.accounts.reader.topics.TopicFeedbackRequest
 import com.jocmp.capy.accounts.reader.topics.TopicFeedbackResponse
 import com.jocmp.capy.accounts.reader.topics.TopicInfo
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -67,6 +71,28 @@ class ArticleTopicsRepository(
     suspend fun fetchArticleDetails(articleID: String): Result<ArticleTopicDetails> {
         val api = client ?: return Result.failure(IllegalStateException("Not a FreshRSS account"))
         return api.getArticle(articleID)
+    }
+
+    /**
+     * Topics from the local labels of [articleID]. Skips emissions where a label was assigned
+     * before its name arrived, since those would briefly look like a removed topic.
+     */
+    fun localTopics(articleID: String): Flow<List<String>> {
+        return combine(
+            account.getArticleSavedSearches(articleID),
+            account.savedSearches,
+            labelPrefix,
+        ) { labelIDs, savedSearches, prefix ->
+            val names = savedSearches.associate { it.id to it.name }
+
+            if (names.keys.containsAll(labelIDs)) {
+                labelIDs.mapNotNull { stripTopicPrefix(names.getValue(it), prefix) }
+            } else {
+                null
+            }
+        }
+            .filterNotNull()
+            .distinctUntilChanged()
     }
 
     suspend fun confirmTopic(

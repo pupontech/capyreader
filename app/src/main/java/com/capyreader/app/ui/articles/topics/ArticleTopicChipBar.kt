@@ -42,6 +42,8 @@ import com.jocmp.capy.SavedSearch
 import com.jocmp.capy.accounts.reader.topics.ArticleTopicDetails
 import com.jocmp.capy.accounts.reader.topics.KeywordHint
 import com.jocmp.capy.accounts.reader.topics.TopicInfo
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -76,6 +78,12 @@ class ArticleTopicsHostState(
             return details?.currentTopics ?: fromLocal
         }
 
+    fun isPredicted(topic: String): Boolean {
+        val predicted = details?.decision?.predicted.orEmpty()
+
+        return predicted.isEmpty() || predicted.any { it.equals(topic, ignoreCase = true) }
+    }
+
     val availableTopics: List<TopicInfo>
         get() {
             val fromDetails = details?.availableTopics.orEmpty()
@@ -109,7 +117,12 @@ fun rememberArticleTopicsHostState(
     LaunchedEffect(articleID, repository) { repository.ensureStatusLoaded() }
     LaunchedEffect(articleID, status) {
         if (status?.enabled == true) {
+            val topicsBeforeFetch = repository.localTopics(articleID).first()
+
             repository.fetchArticleDetails(articleID).onSuccess { details = it }
+            repository.localTopics(articleID)
+                .dropWhile { hasSameTopics(it, topicsBeforeFetch) }
+                .collect { details = details?.withLocalTopics(it) }
         }
     }
 
@@ -248,7 +261,7 @@ fun ArticleTopicChipBar(
             )
         } else {
             currentTopics.forEach { topic ->
-                val chipLabel = if (methodLabel != null && !isCorrected) {
+                val chipLabel = if (methodLabel != null && !isCorrected && hostState.isPredicted(topic)) {
                     "$topic · $methodLabel"
                 } else {
                     topic
